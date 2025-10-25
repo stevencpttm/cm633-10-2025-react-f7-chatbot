@@ -12,7 +12,7 @@ import {
   f7,
 } from "framework7-react";
 
-export default () => {
+export default ({ id }) => {
   const [typingMessage, setTypingMessage] = useState(false);
   const [messageText, setMessageText] = useState("");
   const [messagesData, setMessagesData] = useState([
@@ -27,9 +27,21 @@ export default () => {
     // },
   ]);
 
+  const messages = useStore("messages");
+
   const model = useStore("model");
   const contextLength = useStore("contextLength");
   const temperature = useStore("temperature");
+
+  useEffect(() => {
+    if (messages.length > 0) {
+      const history = messages.filter((message) => {
+        return message.conversationId === id;
+      });
+
+      setMessagesData(history);
+    }
+  }, [messages]);
 
   useEffect(() => {
     f7ready(() => {
@@ -94,6 +106,13 @@ export default () => {
     setMessageText("");
     setTypingMessage(true);
 
+    // Add to store (my message)
+    f7.store.dispatch("addMessage", {
+      conversationId: id,
+      type: "sent",
+      text: text,
+    });
+
     // Make API request to OpenRouter
     const response = await fetch(
       "https://openrouter.ai/api/v1/chat/completions",
@@ -135,12 +154,19 @@ export default () => {
       ];
     });
 
+    // Add to store (AI's message)
+    f7.store.dispatch("addMessage", {
+      conversationId: id,
+      type: "received",
+      text: botReply,
+    });
+
     setTypingMessage(false);
   };
 
   return (
     <Page>
-      <Navbar title="Messages">
+      <Navbar title={`#${id}`} backLink="Back">
         <Link href="/settings" slot="right">
           Setting
         </Link>

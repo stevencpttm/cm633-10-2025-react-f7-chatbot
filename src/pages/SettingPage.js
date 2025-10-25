@@ -16,7 +16,7 @@ function SettingPage() {
 
   return (
     <Page>
-      <Navbar title="Form Inputs" backLink="Back" />
+      <Navbar title="Settings" backLink="Back" />
 
       <BlockTitle>General</BlockTitle>
       <List strongIos dividersIos insetIos>

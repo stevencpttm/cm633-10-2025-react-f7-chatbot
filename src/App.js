@@ -1,5 +1,6 @@
 import { App, View } from "framework7-react";
 
+import ConversationPage from "./pages/ConversationPage";
 import MessagePage from "./pages/MessagePage";
 import SettingPage from "./pages/SettingPage";
 
@@ -14,6 +15,10 @@ const f7params = {
   routes: [
     {
       path: "/",
+      component: ConversationPage,
+    },
+    {
+      path: "/conversation/:id/",
       component: MessagePage,
     },
     {
